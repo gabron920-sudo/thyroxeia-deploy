@@ -97,10 +97,10 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-s
 .hero-cred{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;max-width:100%;margin:-6px 0 20px}
 .cred-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(168,85,247,.10);border:1px solid rgba(168,85,247,.28);padding:5px 12px;border-radius:9999px;font-size:.72rem;font-weight:600;color:var(--primary-light);line-height:1.4;max-width:100%}
 .founder-line{font-size:.8rem;color:var(--text3);margin-top:18px;line-height:1.5}
-.qbo-cred{display:flex;flex-direction:column;align-items:center;gap:14px;margin:0 0 26px;max-width:100%}
-.qbo-lockup{display:inline-flex;flex-direction:column;align-items:center;line-height:1;padding:14px 26px 12px;border-radius:18px;background:radial-gradient(circle at 50% 0%,rgba(168,85,247,.16),rgba(124,58,237,.04) 70%);border:1px solid rgba(168,85,247,.22)}
-.qbo-mark{font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:clamp(2.6rem,10vw,4.6rem);letter-spacing:-.02em;color:#fff;line-height:.92}
-.qbo-sub{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(.62rem,2.1vw,1rem);letter-spacing:.46em;text-indent:.46em;color:var(--primary-light);margin-top:8px;text-transform:uppercase}
+.qbo-cred{display:flex;flex-direction:column;align-items:center;gap:16px;margin:0 0 30px;max-width:100%;width:100%;box-sizing:border-box}
+.qbo-lockup{display:inline-flex;flex-direction:column;align-items:center;line-height:1;padding:18px 34px 15px;border-radius:22px;max-width:100%;box-sizing:border-box;background:radial-gradient(circle at 50% 0%,rgba(168,85,247,.18),rgba(124,58,237,.05) 70%);border:1px solid rgba(168,85,247,.24)}
+.qbo-mark{font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:clamp(3.6rem,16vw,7.5rem);letter-spacing:-.03em;color:#fff;line-height:.88;max-width:100%}
+.qbo-sub{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(.74rem,3vw,1.55rem);letter-spacing:.34em;text-indent:.34em;color:var(--primary-light);margin-top:10px;text-transform:uppercase;max-width:100%}
 .section{padding:80px 0}
 .section-label{font-size:.75rem;font-weight:700;letter-spacing:.15em;color:var(--primary-light);text-transform:uppercase;margin-bottom:16px}
 .section-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.8rem,4vw,3rem);font-weight:800;margin-bottom:16px}
@@ -190,7 +190,7 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-s
   .mobile-bottom-nav button.active{background:rgba(124,58,237,.18);color:var(--primary-light)}
   .main-content{padding-bottom:92px!important;padding-top:24px!important}
 }
-@media(max-width:768px){.col-2,.col-3,.col-4{grid-template-columns:1fr}.sidebar{display:none}.main-content{margin-left:0}.hero h1{font-size:2rem}.hero-cred{gap:6px}.cred-badge{font-size:.68rem;padding:4px 10px}.founder-line{font-size:.75rem}.qbo-cred{gap:12px;margin-bottom:20px}.qbo-lockup{padding:10px 18px 9px;border-radius:14px}.qbo-sub{letter-spacing:.34em;text-indent:.34em}}
+@media(max-width:768px){.col-2,.col-3,.col-4{grid-template-columns:1fr}.sidebar{display:none}.main-content{margin-left:0}.hero h1{font-size:2rem}.hero-cred{gap:6px}.cred-badge{font-size:.68rem;padding:4px 10px}.founder-line{font-size:.75rem}.qbo-cred{gap:12px;margin-bottom:22px}.qbo-lockup{padding:12px 20px 10px;border-radius:16px}.qbo-sub{letter-spacing:.24em;text-indent:.24em;margin-top:7px}}
 .page{display:none}.page.active{display:block}
 
 /* Mobile study-mode layout: keep desktop unchanged, make modes easy to tap on phones */
