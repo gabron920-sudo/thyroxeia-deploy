@@ -94,6 +94,9 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-s
 .hero-btns{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
 .stat-chips{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:48px}
 .stat-chip{background:rgba(255,255,255,.04);border:1px solid var(--border);padding:8px 16px;border-radius:9999px;font-size:.8rem;color:var(--text2);display:flex;align-items:center;gap:6px}
+.hero-cred{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;max-width:100%;margin:-6px 0 20px}
+.cred-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(168,85,247,.10);border:1px solid rgba(168,85,247,.28);padding:5px 12px;border-radius:9999px;font-size:.72rem;font-weight:600;color:var(--primary-light);line-height:1.4;max-width:100%}
+.founder-line{font-size:.8rem;color:var(--text3);margin-top:18px;line-height:1.5}
 .section{padding:80px 0}
 .section-label{font-size:.75rem;font-weight:700;letter-spacing:.15em;color:var(--primary-light);text-transform:uppercase;margin-bottom:16px}
 .section-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.8rem,4vw,3rem);font-weight:800;margin-bottom:16px}
@@ -183,7 +186,7 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-s
   .mobile-bottom-nav button.active{background:rgba(124,58,237,.18);color:var(--primary-light)}
   .main-content{padding-bottom:92px!important;padding-top:24px!important}
 }
-@media(max-width:768px){.col-2,.col-3,.col-4{grid-template-columns:1fr}.sidebar{display:none}.main-content{margin-left:0}.hero h1{font-size:2rem}}
+@media(max-width:768px){.col-2,.col-3,.col-4{grid-template-columns:1fr}.sidebar{display:none}.main-content{margin-left:0}.hero h1{font-size:2rem}.hero-cred{gap:6px}.cred-badge{font-size:.68rem;padding:4px 10px}.founder-line{font-size:.75rem}}
 .page{display:none}.page.active{display:block}
 
 /* Mobile study-mode layout: keep desktop unchanged, make modes easy to tap on phones */
@@ -235,12 +238,17 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-s
   <section class="hero">
     <div class="container">
       <div class="hero-badge">🚀 Just Launched — Early Access · Premium AI Study</div>
+      <div class="hero-cred">
+        <span class="cred-badge">🏛️ Part of the QBO Community</span>
+        <span class="cred-badge">💡 QBO Innovation</span>
+      </div>
       <h1>Study Smarter with<br><span class="grad-text">AI That Actually Works</span></h1>
       <p class="hero-sub">HeyMino turns notes, text-based PDFs, and topics into flashcards, quizzes, timed tests, and an AI tutor — powered by Gemini AI.</p>
       <div class="hero-btns">
         <button class="btn btn-primary btn-lg" onclick="showAuth('signup')">🚀 Start Now — It's Free</button>
         <button class="btn btn-outline btn-lg" onclick="scrollToSection('pricing')">View Pricing</button>
       </div>
+      <p class="founder-line">Built by a 16-year-old founder 🇵🇭 — because studying shouldn't feel like a chore.</p>
       <div class="stat-chips">
         <div class="stat-chip">⚡ Gemini AI Powered</div>
         <div class="stat-chip">🌍 Multilingual AI</div>
