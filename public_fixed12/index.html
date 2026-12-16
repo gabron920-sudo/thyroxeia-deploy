@@ -8,7 +8,9 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>"/>
 
 <!-- Supabase (anon key is PUBLIC by design — safe in frontend) -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<!-- Pinned: supabase-js 2.120.1 is the last known-good bundle. Newer bundles send
+     X-Supabase-Api-Version, which the Worker's CORS allow-list does not permit. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js"></script>
 
 <!-- PayPal SDK loaded dynamically at runtime from /api/paypal-config (client-id not hardcoded) -->
 <script>
@@ -767,9 +769,53 @@ const WORKER_HOSTS = ['thyroxeia-ai.fancy-sky-31cf.workers.dev', 'heymino.fancy-
 const SERVED_BY_WORKER = WORKER_HOSTS.includes(location.hostname) || location.hostname === 'localhost' || location.hostname === '127.0.0.1'
 const SUPABASE_URL  = (SERVED_BY_WORKER ? location.origin : WORKER_ORIGIN) + '/sb'
 const SUPABASE_ANON = 'public-anon-key'   // placeholder only; the real key never leaves the Worker
+// Newer supabase-js bundles send X-Supabase-Api-Version, which the Worker's CORS
+// allow-list refuses — Chrome then blocks the preflight and auth/signup fails.
+// Strip that header from every outgoing Supabase request, whatever shape the
+// fetch() headers arrive in, without touching the body (streams included).
+function stripHeader(headers, name) {
+  const lower = name.toLowerCase()
+  if (headers == null) return headers
+  if (typeof Headers !== 'undefined' && headers instanceof Headers) {
+    const copy = new Headers(headers)
+    copy.delete(name)
+    return copy
+  }
+  if (Array.isArray(headers)) {
+    return headers.filter(pair => !(Array.isArray(pair) && String(pair[0]).toLowerCase() === lower))
+  }
+  if (typeof headers.forEach === 'function') {
+    const copy = new Headers()
+    headers.forEach((value, key) => { if (String(key).toLowerCase() !== lower) copy.append(key, value) })
+    return copy
+  }
+  if (typeof headers === 'object') {
+    const copy = {}
+    for (const key of Object.keys(headers)) {
+      if (key.toLowerCase() !== lower) copy[key] = headers[key]
+    }
+    return copy
+  }
+  return headers
+}
+function supabaseFetch(input, init) {
+  if (typeof Request !== 'undefined' && input instanceof Request) {
+    const headers = stripHeader(new Headers(input.headers), 'X-Supabase-Api-Version')
+    if (init && init.headers) {
+      const over = stripHeader(new Headers(init.headers), 'X-Supabase-Api-Version')
+      over.forEach((value, key) => headers.set(key, value))
+    }
+    const nextInit = { ...(init || {}), headers }
+    return fetch(new Request(input, nextInit))
+  }
+  const nextInit = init ? { ...init } : {}
+  if (nextInit.headers != null) nextInit.headers = stripHeader(nextInit.headers, 'X-Supabase-Api-Version')
+  return fetch(input, nextInit)
+}
 const { createClient } = supabase
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON, {
-  auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+  auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true },
+  global: { fetch: supabaseFetch }
 })
 
 // ─── STATE ─────────────────────────────────────────────────────────────────
