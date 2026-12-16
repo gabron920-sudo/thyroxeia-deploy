@@ -52,7 +52,7 @@ function getGeminiKeyNames(env) {
     .filter(name => !!env[name])
 }
 
-async function testGeminiKey(key, model = 'gemini-2.0-flash-lite') {
+async function testGeminiKey(key, model = 'gemini-3.8-flash') {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`
   const started = Date.now()
   try {
@@ -106,7 +106,7 @@ app.get('/gemini-key-health', async (c) => {
   const { error, status } = await getAdmin(c)
   if (error) return c.json({ error }, status)
 
-  const model = c.req.query('model') || 'gemini-2.0-flash-lite'
+  const model = c.req.query('model') || 'gemini-3.8-flash'
   const names = getGeminiKeyNames(c.env)
   const results = []
   for (const name of names) {
