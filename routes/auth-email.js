@@ -175,6 +175,53 @@ async function getAuthUser(c) {
   return { user, sb }
 }
 
+// ── POST /auth/signup ─────────────────────────────────────────────────────────
+// Creates the account with the service role and marks the email confirmed, so
+// Supabase sends no verification email. The client signs in with the same
+// password right after.
+app.post('/signup', async (c) => {
+  if (!c.env.SUPABASE_URL || !c.env.SUPABASE_SERVICE_KEY) return c.json({ error: 'Supabase not configured.' }, 500)
+
+  let body
+  try { body = await c.req.json() } catch { return c.json({ error: 'Invalid request body.' }, 400) }
+  const email = String(body.email || '').trim().toLowerCase()
+  const password = String(body.password || '')
+  const firstName = String(body.firstName || '').trim().slice(0, 80)
+  const lastName = String(body.lastName || '').trim().slice(0, 80)
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return c.json({ error: 'Please enter a valid email address.' }, 400)
+  if (password.length < 8) return c.json({ error: 'Password must be 8+ characters.' }, 400)
+
+  const sb = createClient(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_KEY)
+  try {
+    const { data, error } = await sb.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+      user_metadata: {
+        first_name: firstName,
+        last_name: lastName,
+        full_name: `${firstName} ${lastName}`.trim(),
+        terms_accepted_at: new Date().toISOString(),
+        terms_version: '2026-11',
+        terms_accepted: true,
+        age_18_plus: true,
+        age_declared_at: new Date().toISOString(),
+      },
+    })
+    if (error) {
+      const msg = String(error.message || '')
+      if (/already|registered|exists/i.test(msg)) return c.json({ error: 'An account with this email already exists. Please log in.' }, 409)
+      console.error('[Signup error]', msg)
+      return c.json({ error: 'Could not create account. Please try again.' }, 400)
+    }
+    return c.json({ success: true, userId: data?.user?.id || null })
+  } catch (err) {
+    console.error('[Signup error]', err.message)
+    return c.json({ error: 'Could not create account. Please try again.' }, 500)
+  }
+})
+
 // ── POST /auth/send-otp ───────────────────────────────────────────────────────
 app.post('/send-otp', async (c) => {
   if (!c.env.SUPABASE_URL || !c.env.SUPABASE_SERVICE_KEY) return c.json({ error: 'Supabase not configured.' }, 500)
