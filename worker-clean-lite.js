@@ -33,7 +33,7 @@ app.use('*', cors({
     return allowed.includes(origin) ? origin : null
   },
   allowMethods: ['GET', 'POST', 'OPTIONS'],
-  allowHeaders: ['Content-Type', 'Authorization', 'apikey', 'x-client-info', 'Prefer', 'Accept', 'Accept-Profile', 'Content-Profile'],
+  allowHeaders: ['Content-Type', 'Authorization', 'apikey', 'x-client-info', 'Prefer', 'Accept', 'Accept-Profile', 'Content-Profile', 'X-Supabase-Api-Version'],
   maxAge: 86400,
 }))
 
