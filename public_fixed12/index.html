@@ -1061,7 +1061,8 @@ async function handleForgotPassword() {
   else { toast('✅ Password reset email sent! Check your inbox.', 'success') }
 }
 
-// SIGNUP — Supabase creates account, Cloudflare Worker backend sends branded email
+// SIGNUP — the Worker creates the account already confirmed, so no verification
+// email is sent; we sign in with the same password straight away.
 async function handleSignup(e) {
   e.preventDefault()
   const btn = document.getElementById('signup-btn')
@@ -1074,34 +1075,38 @@ async function handleSignup(e) {
 
   btn.disabled = true; btn.textContent = 'Creating account...'
 
-  const email = document.getElementById('signup-email').value
-  const first = document.getElementById('signup-first').value
-  const last  = document.getElementById('signup-last').value
+  const email = document.getElementById('signup-email').value.trim()
+  const first = document.getElementById('signup-first').value.trim()
+  const last  = document.getElementById('signup-last').value.trim()
 
-  // Step 1: Supabase creates user & sends their OTP
-  // emailRedirectTo MUST end with '/' so the confirmation link returns to the trailing-slash URL,
-  // which GitHub Pages serves with HTTP 200 (no 301) and therefore keeps the session token.
-  const { data, error } = await sb.auth.signUp({
-    email, password: pass,
-    options: {
-      data: {
-        first_name: first, last_name: last, full_name: `${first} ${last}`,
-        terms_accepted_at: new Date().toISOString(), terms_version: '2026-11', terms_accepted: true,
-        age_18_plus: true, age_declared_at: new Date().toISOString(),
-      },
-      emailRedirectTo: oauthRedirect()
+  try {
+    const res = await fetch(BACKEND.AUTH_EMAIL + '/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password: pass, firstName: first, lastName: last })
+    })
+    const out = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      btn.disabled = false; btn.textContent = '✨ Create Account'
+      toast(out.error || 'Could not create account. Please try again.', 'error')
+      return
     }
-  })
+  } catch (err) {
+    btn.disabled = false; btn.textContent = '✨ Create Account'
+    toast('Network error. Please check your connection and try again.', 'error')
+    return
+  }
 
+  const { data: signInData, error: signInErr } = await sb.auth.signInWithPassword({ email, password: pass })
   btn.disabled = false; btn.textContent = '✨ Create Account'
-  if (error) { toast(error.message, 'error'); return }
-
-  // Store firstName for use after OTP verification
-  localStorage.setItem('verify_first_name', first)
-  localStorage.setItem('verify_email', email)
-  document.getElementById('verify-email-display').textContent = email
-  showPage('verify')
-  toast('Check your email for a verification code!', 'success')
+  if (signInErr) {
+    toast('Account created, but sign-in failed. Please log in.', 'error')
+    showAuth('login')
+    return
+  }
+  currentUser = signInData?.user || null
+  toast('Welcome to HeyMino 🎉', 'success')
+  if (currentUser) { await loadProfile(); showPage('app') }
 }
 
 // ─── VERIFY PAGE ───────────────────────────────────────────────────────────
