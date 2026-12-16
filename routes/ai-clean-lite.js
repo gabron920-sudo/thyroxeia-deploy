@@ -18,12 +18,13 @@ const FEATURE_ACCESS = {
 // Only these model IDs may ever be requested. The client cannot pick an
 // arbitrary Gemini model, and the fallback order below is fixed server-side.
 const ALLOWED_MODELS = new Set([
-  'gemini-2.0-flash-lite',
-  'gemini-2.0-flash',
-  'gemini-2.5-flash',
-  'gemini-flash-latest',
+  'gemini-3.8-flash',
+  'gemini-3.5-flash-lite',
+  'gemini-3.6-flash',
+  'gemini-3.1-flash-lite',
 ])
-const FALLBACK_MODELS = ['gemini-2.0-flash-lite', 'gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-flash-latest']
+// Ordered newest-first; the first model that responds wins.
+const FALLBACK_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.1-flash-lite']
 
 // Every hard input cap. The Zod schemas below enforce these, so there is exactly
 // one source of truth for "how much input is allowed".
